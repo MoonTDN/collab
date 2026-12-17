@@ -1,0 +1,160 @@
+#compare{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin-right:auto;
+}
+#compare select,#compare button{
+  border:1.5px solid #17202b;
+  color:var(--ink);
+  font-family:inherit;
+  font-size:.9rem;
+  font-weight:600;
+  background:white;
+  height:40px;
+  padding:0 12px;
+  border-radius:6px;
+  cursor:pointer;
+}
+#compare #exit-preview{font-size:22px;width:36px;padding:0}
+#compare :is(select,button):hover{border-color:var(--blue);color:var(--blue)}
+@media(max-width:950px){#compare:not([hidden]) + nav{display:none}}
+@media(max-width:460px){
+  header:has(#compare:not([hidden])){width:93%;gap:4px}
+  #compare{gap:5px}
+  #compare select,#compare button{font-size:.875rem;padding:0 6px}
+  #compare #exit-preview{width:30px}
+}
+#backdrop{
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  overflow:hidden;
+  pointer-events:none;
+}
+#backdrop::before,#backdrop::after{content:"";position:absolute}
+[data-theme="dots"]::before{
+  inset:-16px;
+  background:radial-gradient(circle,#d3d6df 1.65px,transparent 1.9px) 0 0/16px 16px;
+  animation:drift 5s linear infinite;
+}
+@keyframes drift{to{transform:translate(-16px,16px)}}
+
+/* Offset halftone plates, with open space across the middle of the poster. */
+[data-theme="print"]{
+  background:linear-gradient(124deg,#ecf0ff 0 13%,white 13% 16%,#f4f7ff 16% 23%,white 23% 76%,#eff3ff 76% 82%,white 82% 84%,#e3ebff 84%);
+}
+[data-theme="print"]::before,[data-theme="print"]::after{
+  inset:-20px;
+  background:radial-gradient(circle,#294fff 2.35px,transparent 2.7px) 0 0/12px 12px;
+  mask-image:linear-gradient(124deg,black,transparent 26%,transparent 73%,black);
+  animation:print-drift 7s linear infinite;
+}
+[data-theme="print"]::after{
+  background:radial-gradient(circle,#8eacff 1.3px,transparent 1.6px) 0 0/12px 12px;
+  mask-image:linear-gradient(124deg,transparent 18%,#0007 18% 28%,transparent 28% 67%,#0008 67% 73%,transparent 73%);
+  animation-direction:reverse;
+}
+@keyframes print-drift{to{transform:translate(-12px,12px)}}
+
+/* Piano roll */
+[data-theme="tracks"]{
+  --lane-inset:10.5%;
+  --lane-height:15%;
+  background:repeating-linear-gradient(90deg,#dde7ff9c 0 1px,transparent 1px 12.5%),
+             repeating-linear-gradient(90deg,#e9effd 0 1px,transparent 1px 3.125%),#fbfcff;
+}
+.lane{
+  position:absolute;
+  inset-inline:0;
+  height:var(--lane-height);
+  background:linear-gradient(#d7e2fa 1px,transparent 1px) 0 0/100% 20%;
+  border-bottom:1px solid #d7e2fa;
+}
+.lane.top{top:var(--lane-inset)}
+.lane.bottom{bottom:var(--lane-inset)}
+.lane i{position:absolute;height:17%;background:#b9ccff;box-shadow:inset 0 0 0 1px #779eff;border-radius:3px}
+.lane i:nth-child(3n){background:#cfccff;box-shadow:inset 0 0 0 1px #b9afff}
+.lane i:nth-child(4n){background:#a5e5ff;box-shadow:inset 0 0 0 1px #85d7ff}
+[data-theme="tracks"]::after{
+  inset-block:calc(var(--lane-inset) - 10px);width:16px;left:-16px;
+  background:#174bff88;
+  clip-path:polygon(0 0,100% 0,55% 10px,55% 100%,45% 100%,45% 10px);
+  animation:scan 21s linear infinite;
+}
+@keyframes scan{from{left:-16px}to{left:100%}}
+
+/* Summer coast */
+[data-theme="coast"]{background:linear-gradient(#9ed9ff,#e6f7ff 29%,#f5fcff 64%,#ddf6ff 80%,#92d8ff 80%,#5499ff)}
+.clouds{
+  position:absolute;
+  top:4%;
+  left:-10%;
+  width:120%;
+  height:21%;
+  background:white;
+  opacity:.92;
+  clip-path:polygon(0 54%,9% 54%,9% 40%,13% 40%,13% 27%,16% 27%,16% 17%,21% 17%,21% 29%,23% 29%,23% 39%,27% 39%,27% 52%,30% 52%,30% 61%,34% 61%,34% 72%,40% 72%,40% 77%,0 77%);
+  animation:breeze 28s ease-in-out infinite alternate;
+}
+[data-theme="coast"]::before{
+  width:38%;
+  height:12%;
+  right:-4%;
+  top:13%;
+  background:white;
+  clip-path:polygon(0 83%,15% 83%,15% 69%,22% 69%,22% 51%,33% 51%,33% 33%,51% 33%,51% 13%,60% 13%,60% 4%,76% 4%,76% 16%,86% 16%,86% 33%,100% 33%,100% 94%,0 94%);
+  animation:breeze 21s ease-in-out infinite alternate-reverse;
+}
+.gulls{
+  position:absolute;
+  left:44%;top:15%;
+  width:24px;height:9px;
+  background:#5886bb;
+  clip-path:polygon(0 0,30% 0,30% 28%,45% 28%,45% 53%,55% 53%,55% 28%,70% 28%,70% 0,100% 0,100% 28%,80% 28%,80% 53%,65% 53%,65% 75%,57% 75%,57% 100%,43% 100%,43% 75%,35% 75%,35% 53%,20% 53%,20% 28%,0 28%);
+  animation:breeze 12s ease-in-out infinite alternate;
+}
+.sea{position:absolute;inset:80% -10% 0;background:linear-gradient(white 0 2px,transparent 2px)}
+.sea::before{
+  content:"";position:absolute;width:27px;height:3px;left:1%;top:7%;background:white;
+  box-shadow:4vw 1vh #fff8,15vw 2vh white,19vw 3vh #fff9,26vw 5vh #fff8,48vw 3vh white,55vw 1vh white,57vw 2vh #fffd,60vw 4vh white,81vw 1vh #fffa,93vw 5vh white,103vw 2vh white,112vw 4vh #fff8,105vw 6vh #fffd,12vw 6vh #fffd,33vw 2vh white,85vw 3vh white;
+  animation:ripple 4s ease-in-out infinite alternate;
+}
+@keyframes breeze{to{transform:translateX(6vw)}}
+@keyframes ripple{to{transform:translateX(4vw);opacity:.52}}
+
+/* Record grooves */
+[data-theme="vinyl"]{background:#f8faff}
+[data-theme="vinyl"]::before,[data-theme="vinyl"]::after{
+  width:clamp(430px,64vw,1200px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle,#fafaff 0 1.5%,#5579ff 1.6% 22%,#365ce7 22% 23%,transparent 23.2%),
+    conic-gradient(from 20deg,#93a9f654,transparent 14%,#fff9 24%,transparent 37%,#93a9f659 51%,transparent 61%,#fffe 73%,transparent 89%,#93a9f654),
+    repeating-radial-gradient(circle,#c6d5ff 0 1.2px,#e9efff 1.8px 5px);
+  box-shadow:0 0 0 3px #bccdff;
+  animation:spin 60s linear infinite;
+}
+[data-theme="vinyl"]::before{top:2%;left:7%;translate:-50% -50%}
+[data-theme="vinyl"]::after{bottom:9%;right:2%;translate:50% 50%;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(orientation:portrait){
+  [data-theme="tracks"]{--lane-inset:11%;--lane-height:10%}
+  .clouds{height:13%;top:9%}
+  [data-theme="coast"]::before{top:10%}
+  .sea{top:82%}
+  [data-theme="coast"]{background:linear-gradient(#9ed9ff,#e6f7ff 27%,#f5fcff 64%,#ddf6ff 82%,#92d8ff 82%,#5499ff)}
+  [data-theme="vinyl"]::before{top:-6%;left:-5%}
+  [data-theme="vinyl"]::after{right:-5%;bottom:0}
+}
+.paused #backdrop::before,.paused #backdrop::after,.paused .sea::before{animation-play-state:paused}
+
+[data-theme="fade"]{
+  mask-image:radial-gradient(ellipse at center,transparent 33%,#0002 58%,#000 95%);
+}
+[data-theme="fade"]::before{
+  inset:-14px;
+  background:radial-gradient(circle,#809eff 1.65px,transparent 2.2px) 0 0/13px 13px;
+  animation:edgeDrift 13s linear infinite;
+}
+@keyframes edgeDrift{to{transform:translate(-13px,13px)}}
