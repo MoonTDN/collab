@@ -1,4 +1,4 @@
-@font-face{font-family:"Noto Serif SC";src:url("fonts/noto-serif-sc-500.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Koubo Title";src:url("fonts/koubo-title.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+4F5C,U+516C,U+52DF,U+5408}
 :root{--blue:#193afa;--ink:#101115;--paper:#f5f7fc;color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;scroll-behavior:smooth}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,dl,dd{margin:0}
@@ -72,7 +72,7 @@ nav a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:5p
 #sound.audible i:after{background:none;border:2px solid transparent;border-right-color:currentColor;border-radius:50%;width:15px;height:15px;right:0;top:-1px}
 .poster{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
 .titleblock{position:relative;width:min(68%,1100px);z-index:1;text-align:center;container-type:inline-size;transition:opacity .95s ease .12s,transform 1.05s cubic-bezier(.2,.7,.2,1) .12s,filter .95s ease .12s}
-h1{font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;font-size:24cqw;font-weight:500;line-height:1.15;letter-spacing:.03em;color:#0d0e13;overflow-wrap:anywhere}
+h1{font-family:"Koubo Title","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:24cqw;font-weight:400;line-height:1.15;letter-spacing:.03em;color:#0d0e13;overflow-wrap:anywhere}
 h1 img{display:block;width:100%;max-height:38vh;object-fit:contain;object-position:center}
 .jump{position:absolute;bottom:1.9%;left:50%;transform:translateX(-50%);width:88px;height:60px;display:grid;place-content:center;justify-items:center;transition:opacity .8s ease .38s}
 .jump i{width:48px;height:15px;background:var(--blue);clip-path:polygon(0 0,50% 68%,100% 0,100% 30%,50% 100%,0 30%);animation:blink 1.8s infinite}
