@@ -172,6 +172,150 @@ function setupMemberScroll(stage, group, count) {
   requestAnimationFrame(tick);
 }
 
+function cubicBezier(x1, y1, x2, y2) {
+  const cx = 3 * x1;
+  const bx = 3 * (x2 - x1) - cx;
+  const ax = 1 - cx - bx;
+  const cy = 3 * y1;
+  const by = 3 * (y2 - y1) - cy;
+  const ay = 1 - cy - by;
+  const sampleX = t => ((ax * t + bx) * t + cx) * t;
+  const sampleY = t => ((ay * t + by) * t + cy) * t;
+  const slopeX = t => (3 * ax * t + 2 * bx) * t + cx;
+  return progress => {
+    if (progress <= 0) return 0;
+    if (progress >= 1) return 1;
+    let t = progress;
+    for (let i = 0; i < 8; i += 1) {
+      const x = sampleX(t) - progress;
+      if (Math.abs(x) < 1e-6) return sampleY(t);
+      const slope = slopeX(t);
+      if (Math.abs(slope) < 1e-6) break;
+      t = Math.min(1, Math.max(0, t - x / slope));
+    }
+    let low = 0;
+    let high = 1;
+    for (let i = 0; i < 20; i += 1) {
+      const x = sampleX(t);
+      if (Math.abs(x - progress) < 1e-6) break;
+      if (x < progress) low = t;
+      else high = t;
+      t = (low + high) / 2;
+    }
+    return sampleY(t);
+  };
+}
+
+function setupPageScroll() {
+  const info = document.getElementById('info');
+  if (!info) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = 800;
+  const ease = cubicBezier(0.32, 0.72, 0, 1);
+  let running = false;
+  let touchStart = null;
+  const infoTop = () => info.getBoundingClientRect().top + window.scrollY;
+  const busy = () => document.documentElement.classList.contains('is-loading') || Boolean(document.getElementById('opening')?.open);
+
+  function slideTo(target) {
+    if (running) return;
+    const from = window.scrollY;
+    if (Math.abs(target - from) < 1) return;
+    const root = document.documentElement;
+    const previousBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    running = true;
+    let startedAt = null;
+    const frame = now => {
+      if (startedAt === null) startedAt = now;
+      const progress = Math.min((now - startedAt) / duration, 1);
+      window.scrollTo(0, from + (target - from) * ease(progress));
+      if (progress < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        window.scrollTo(0, target);
+        root.style.scrollBehavior = previousBehavior;
+        running = false;
+      }
+    };
+    requestAnimationFrame(frame);
+  }
+
+  function onWheel(event) {
+    if (reduced.matches || event.ctrlKey || event.metaKey || busy()) return;
+    if (running) {
+      event.preventDefault();
+      return;
+    }
+    if (event.defaultPrevented) return;
+    const top = window.scrollY;
+    if (event.deltaY > 0 && top <= 2) {
+      event.preventDefault();
+      slideTo(infoTop());
+    } else if (event.deltaY < 0 && Math.abs(top - infoTop()) <= 2) {
+      event.preventDefault();
+      slideTo(0);
+    }
+  }
+
+  function onTouchStart(event) {
+    if (event.touches.length !== 1) {
+      touchStart = null;
+      return;
+    }
+    touchStart = {
+      x: event.touches[0].clientX,
+      y: event.touches[0].clientY,
+      ignore: event.target instanceof Element && Boolean(event.target.closest('.member-stage')),
+    };
+  }
+
+  function onTouchMove(event) {
+    if (reduced.matches || busy()) return;
+    if (running) {
+      event.preventDefault();
+      return;
+    }
+    if (!touchStart || event.touches.length !== 1) return;
+    if (event.defaultPrevented || touchStart.ignore) return;
+    const dx = event.touches[0].clientX - touchStart.x;
+    const dy = touchStart.y - event.touches[0].clientY;
+    if (Math.abs(dy) < 12 || Math.abs(dy) <= Math.abs(dx)) return;
+    const top = window.scrollY;
+    if (dy > 0 && top <= 2) {
+      event.preventDefault();
+      touchStart = null;
+      slideTo(infoTop());
+    } else if (dy < 0 && Math.abs(top - infoTop()) <= 2) {
+      event.preventDefault();
+      touchStart = null;
+      slideTo(0);
+    }
+  }
+
+  function onTouchEnd() {
+    touchStart = null;
+  }
+
+  document.querySelector('.jump')?.addEventListener('click', event => {
+    if (reduced.matches) return;
+    if (busy() || running) {
+      event.preventDefault();
+      return;
+    }
+    if (window.scrollY <= 2) {
+      event.preventDefault();
+      slideTo(infoTop());
+    }
+  });
+
+  window.addEventListener('wheel', onWheel, { passive: false });
+  window.addEventListener('touchstart', onTouchStart, { passive: true });
+  window.addEventListener('touchmove', onTouchMove, { passive: false });
+  window.addEventListener('touchend', onTouchEnd, { passive: true });
+  window.addEventListener('touchcancel', onTouchEnd, { passive: true });
+}
+
 function renderMembers(card, block) {
   const members = Array.isArray(card.members) ? card.members.filter(member => member?.name) : [];
   if (!members.length) return;
@@ -305,4 +449,5 @@ async function main() {
   await firstFrame($('#clip'));
 }
 $('#replay').addEventListener('click', () => showLoading(Promise.resolve()));
+setupPageScroll();
 showLoading(main());
