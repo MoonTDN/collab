@@ -9,6 +9,7 @@ function setupPlayer(page) {
   const ambient = document.getElementById('ambient');
   const ambientContext = ambient?.getContext('2d');
   const source = safeUrl(page.backgroundVideo?.url);
+  const preferredVolume = 0.3;
   let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let failed = false;
   let ambientEnabled = Boolean(ambient && ambientContext);
@@ -139,6 +140,7 @@ function setupPlayer(page) {
   });
 
   video.muted = true;
+  video.volume = preferredVolume;
   if (source) {
     const poster = safeUrl(page.artwork?.url);
     if (poster) video.poster = poster;
@@ -149,5 +151,18 @@ function setupPlayer(page) {
   }
   followVideoFrames();
   refresh();
-  if (!paused) play();
+  if (!paused) {
+    video.muted = false;
+    refresh();
+    video.play().catch(error => {
+      if (error.name !== 'NotAllowedError') {
+        refresh();
+        return;
+      }
+      // Browsers may block audible autoplay until the user interacts.
+      video.muted = true;
+      refresh();
+      if (!paused) play();
+    });
+  }
 }

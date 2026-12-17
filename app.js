@@ -4,6 +4,7 @@ const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function showLoading(ready) {
   const dialog = $('#opening');
   if (dialog.open) return;
+  document.documentElement.classList.add('is-loading');
   dialog.oncancel = event => event.preventDefault();
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   dialog.className = '';
@@ -14,6 +15,7 @@ async function showLoading(ready) {
   dialog.classList.add('filling');
   await Promise.all([delay(reduced ? 250 : 880), Promise.race([ready.catch(error => console.error(error)), delay(4000)])]);
   dialog.classList.add('done');
+  document.documentElement.classList.remove('is-loading');
   await delay(reduced ? 100 : 530);
   dialog.close();
 }
@@ -101,6 +103,62 @@ function memberCard(member, index) {
   return card;
 }
 
+function setupMemberScroll(stage, group, count) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = Math.max(12, count * 12) * 1000;
+  let width = group.getBoundingClientRect().width;
+  let last = performance.now();
+  let holdUntil = 0;
+  let touching = false;
+  let syncPosition = false;
+  let position = stage.scrollLeft;
+
+  const wrap = value => width > 0 ? ((value % width) + width) % width : 0;
+  const measure = () => {
+    width = group.getBoundingClientRect().width;
+    position = wrap(position);
+  };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(measure).observe(group);
+  window.addEventListener('resize', measure);
+
+  stage.addEventListener('wheel', event => {
+    if (event.ctrlKey || event.metaKey) return;
+    const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (!raw || !width) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
+    event.preventDefault();
+    syncPosition = false;
+    position = wrap(position + raw * unit);
+    stage.scrollLeft = position;
+    holdUntil = performance.now() + 1500;
+  }, { passive: false });
+
+  stage.addEventListener('touchstart', () => { touching = true; syncPosition = true; }, { passive: true });
+  const releaseTouch = () => {
+    touching = false;
+    holdUntil = performance.now() + 1500;
+    syncPosition = true;
+  };
+  stage.addEventListener('touchend', releaseTouch, { passive: true });
+  stage.addEventListener('touchcancel', releaseTouch, { passive: true });
+  stage.addEventListener('focusin', () => { position = stage.scrollLeft; });
+
+  const tick = now => {
+    const delta = Math.min(now - last, 120);
+    last = now;
+    if (syncPosition && !touching && now >= holdUntil) {
+      position = stage.scrollLeft;
+      syncPosition = false;
+    }
+    if (!reduced.matches && !touching && now >= holdUntil && !document.body.classList.contains('paused') && width) {
+      position = wrap(position + width / duration * delta);
+      stage.scrollLeft = position;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 function renderMembers(card, block) {
   const members = Array.isArray(card.members) ? card.members.filter(member => member?.name) : [];
   if (!members.length) return;
@@ -110,8 +168,6 @@ function renderMembers(card, block) {
   marquee.setAttribute('role', 'group');
   marquee.setAttribute('aria-label', card.title + '成员卡片滚动区');
   const groups = members.length === 1 ? 5 : members.length <= 3 ? 3 : 2;
-  marquee.style.setProperty('--marquee-duration', Math.max(12, members.length * 12) + 's');
-  marquee.style.setProperty('--member-shift', -(100 / groups) + '%');
   const stage = element('div');
   stage.className = 'member-stage';
   const track = element('div');
@@ -130,6 +186,7 @@ function renderMembers(card, block) {
   stage.append(track);
   marquee.append(stage);
   block.append(marquee);
+  return { stage, group, count: members.length };
 }
 
 function renderCard(card, position) {
@@ -184,8 +241,9 @@ function renderCard(card, position) {
     frame.src = 'https://player.bilibili.com/player.html?autoplay=0&bvid=' + card.bvid;
     block.append(frame);
   }
-  if (card.__component === 'call.members') renderMembers(card, block);
+  const memberScroll = card.__component === 'call.members' ? renderMembers(card, block) : null;
   $('#cards').append(block);
+  if (memberScroll) setupMemberScroll(memberScroll.stage, memberScroll.group, memberScroll.count);
   if (position < 3 && card.title.length <= 8) {
     const jump = element('a', card.title);
     jump.href = '#' + block.id;
