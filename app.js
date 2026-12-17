@@ -42,7 +42,7 @@ function safeUrl(value) {
   if (!value) return '';
   try {
     const url = new URL(value, location.href);
-    return (['https:', 'http:'].includes(url.protocol) || (location.protocol === 'file:' && value.startsWith('media/'))) ? url.href : '';
+    return (['https:', 'http:'].includes(url.protocol) || (location.protocol === 'file:' && !/^[a-z][a-z0-9+.-]*:/i.test(value) && !value.startsWith('/') && !value.startsWith('//'))) ? url.href : '';
   } catch { return ''; }
 }
 
@@ -112,11 +112,14 @@ function setupMemberScroll(stage, group, count) {
   let touching = false;
   let syncPosition = false;
   let position = stage.scrollLeft;
+  let target = position;
 
   const wrap = value => width > 0 ? ((value % width) + width) % width : 0;
   const measure = () => {
+    const offset = target - position;
     width = group.getBoundingClientRect().width;
     position = wrap(position);
+    target = position + offset;
   };
   if (typeof ResizeObserver === 'function') new ResizeObserver(measure).observe(group);
   window.addEventListener('resize', measure);
@@ -127,9 +130,11 @@ function setupMemberScroll(stage, group, count) {
     if (!raw || !width) return;
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientHeight : 1;
     event.preventDefault();
-    syncPosition = false;
-    position = wrap(position + raw * unit);
-    stage.scrollLeft = position;
+    if (syncPosition) {
+      position = target = stage.scrollLeft;
+      syncPosition = false;
+    }
+    target += raw * unit;
     holdUntil = performance.now() + 1500;
   }, { passive: false });
 
@@ -141,18 +146,26 @@ function setupMemberScroll(stage, group, count) {
   };
   stage.addEventListener('touchend', releaseTouch, { passive: true });
   stage.addEventListener('touchcancel', releaseTouch, { passive: true });
-  stage.addEventListener('focusin', () => { position = stage.scrollLeft; });
+  stage.addEventListener('focusin', () => {
+    position = target = stage.scrollLeft;
+    syncPosition = false;
+  });
 
   const tick = now => {
     const delta = Math.min(now - last, 120);
     last = now;
     if (syncPosition && !touching && now >= holdUntil) {
-      position = stage.scrollLeft;
+      position = target = stage.scrollLeft;
       syncPosition = false;
     }
-    if (!reduced.matches && !touching && now >= holdUntil && !document.body.classList.contains('paused') && width) {
-      position = wrap(position + width / duration * delta);
-      stage.scrollLeft = position;
+    if (!touching && !syncPosition) {
+      if (!reduced.matches && now >= holdUntil && !document.body.classList.contains('paused') && width) {
+        target += width / duration * delta;
+      }
+      // Ease toward the target so wheel steps and automatic motion are visually continuous.
+      position += (target - position) * (1 - Math.exp(-delta / 85));
+      if (Math.abs(target - position) < 0.002) position = target;
+      stage.scrollLeft = wrap(position);
     }
     requestAnimationFrame(tick);
   };

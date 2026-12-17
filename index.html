@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="backgrounds.css">
   <script src="backgrounds.js" defer></script>
+  <script src="background-videos.js" defer></script>
   <script src="player.js" defer></script>
   <script src="app.js" defer></script>
 </head>
@@ -21,7 +22,7 @@
   <main>
     <section class="hero" id="top" aria-label="公募首页">
       <div id="backdrop" data-theme="fade" aria-hidden="true"></div>
-      <canvas id="ambient" class="ambient" width="480" height="300" aria-hidden="true"></canvas>
+      <video id="clip" class="ambient" muted playsinline preload="auto" aria-hidden="true"></video>
       <header>
         <div id="compare" hidden>
           <select aria-label="选择背景" id="theme">
@@ -36,23 +37,14 @@
           <button type="button" id="exit-preview" aria-label="收起预览工具" title="收起预览工具">×</button>
         </div>
         <nav aria-label="公告导航"></nav>
-        <button id="motion" type="button" aria-label="暂停动效" title="暂停动效"><i></i></button>
+        <div class="top-actions">
+          <button id="sound" type="button" title="开启声音" aria-label="开启声音"><i></i></button>
+          <button id="motion" type="button" aria-label="暂停动效" title="暂停动效"><i></i></button>
+        </div>
       </header>
       <div class="poster">
         <div class="titleblock">
           <h1>公募合作</h1>
-        </div>
-        <div id="player" role="group" aria-label="公募视频">
-          <div class="window-bar">
-            <button id="sound" type="button" title="开启声音" aria-label="开启声音"><i></i></button>
-            <button id="expand" type="button" title="全屏播放" aria-label="全屏播放"><i></i></button>
-          </div>
-          <div class="screen">
-            <video id="clip" muted loop playsinline preload="auto" poster="poster.webp" aria-label="公募视频"></video>
-            <button type="button" id="toggle" aria-label="暂停视频"></button>
-            <p id="issue" hidden>视频暂时无法播放</p>
-            <input id="seek" type="range" min="0" max="1000" value="0" aria-label="视频进度" />
-          </div>
         </div>
       </div>
       <a class="jump" href="#info" aria-label="向下查看公募信息"><i></i><i></i><i></i></a>
