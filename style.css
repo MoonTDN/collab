@@ -41,13 +41,13 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--blue);outline-offs
   height:120%;
   object-fit:cover;
   opacity:0;
-  filter:blur(25px) saturate(1.45) brightness(1.15);
+  filter:blur(20px) saturate(1.45) brightness(1.15);
   -webkit-mask-image:radial-gradient(ellipse at 52% 45%,#000 0%,#000d 40%,transparent 92%);
   mask-image:radial-gradient(ellipse at 52% 45%,#000 0%,#000d 40%,transparent 92%);
   pointer-events:none;
   transition:opacity .9s ease;
 }
-.ambient.is-ready{opacity:.4}
+.ambient.is-ready{opacity:.5}
 html.is-loading .hero > #backdrop,
 html.is-loading .hero > .ambient,
 html.is-loading .hero header,

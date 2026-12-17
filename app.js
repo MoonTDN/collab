@@ -337,7 +337,10 @@ function renderMembers(card, block) {
     const repeat = group.cloneNode(true);
     repeat.classList.add('member-repeat');
     repeat.setAttribute('aria-hidden', 'true');
-    repeat.inert = true;
+    // Visual repeats stay clickable for mouse users; keep them out of the tab order instead of making the card inert.
+    repeat.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach(node => {
+      node.tabIndex = -1;
+    });
     track.append(repeat);
   }
   stage.append(track);
