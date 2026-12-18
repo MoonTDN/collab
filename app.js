@@ -113,6 +113,7 @@ function setupMemberScroll(stage, group, count) {
   let syncPosition = false;
   let position = stage.scrollLeft;
   let target = position;
+  let hovering = false;
 
   const wrap = value => width > 0 ? ((value % width) + width) % width : 0;
   const measure = () => {
@@ -150,6 +151,15 @@ function setupMemberScroll(stage, group, count) {
     position = target = stage.scrollLeft;
     syncPosition = false;
   });
+  stage.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'touch') return;
+    hovering = true;
+    position = target = stage.scrollLeft;
+  });
+  stage.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'touch') return;
+    hovering = false;
+  });
 
   const tick = now => {
     const delta = Math.min(now - last, 120);
@@ -159,7 +169,7 @@ function setupMemberScroll(stage, group, count) {
       syncPosition = false;
     }
     if (!touching && !syncPosition) {
-      if (!reduced.matches && now >= holdUntil && !document.body.classList.contains('paused') && width) {
+      if (!hovering && !reduced.matches && now >= holdUntil && !document.body.classList.contains('paused') && width) {
         target += width / duration * delta;
       }
       // Ease toward the target so wheel steps and automatic motion are visually continuous.
@@ -349,9 +359,63 @@ function renderMembers(card, block) {
   return { stage, group, count: members.length };
 }
 
+function renderRules(block, card) {
+  const parts = Array.isArray(card.parts) ? card.parts : [];
+  if (!parts.length) return;
+  const colors = ['green', 'blue', 'red'];
+  const list = element('div');
+  list.className = 'rules-list';
+  for (const part of parts) {
+    const section = element('section');
+    section.className = 'rule-part rule-' + (colors.includes(part.color) ? part.color : 'green');
+    const head = element('div');
+    head.className = 'rule-head';
+    const label = element('h4', part.label || '');
+    label.className = 'rule-label';
+    head.append(label);
+    if (part.bpm) {
+      const bpm = element('span');
+      bpm.className = 'rule-bpm';
+      const prefix = element('span', 'BPM');
+      prefix.className = 'rule-bpm-prefix';
+      bpm.append(prefix, element('strong', part.bpm));
+      head.append(bpm);
+    }
+    section.append(head);
+    if (part.description) {
+      const description = element('p', part.description);
+      description.className = 'rule-desc';
+      section.append(description);
+    }
+    if (part.style || part.duration) {
+      const meta = element('dl');
+      meta.className = 'rule-meta';
+      if (part.style) {
+        const row = element('div');
+        row.append(element('dt', '风格'), element('dd', part.style));
+        meta.append(row);
+      }
+      if (part.duration) {
+        const row = element('div');
+        row.append(element('dt', '时长'), element('dd', part.duration));
+        meta.append(row);
+      }
+      section.append(meta);
+    }
+    list.append(section);
+  }
+  block.append(list);
+  if (card.note) {
+    const note = element('p', card.note);
+    note.className = 'rules-note';
+    block.append(note);
+  }
+}
+
 function renderCard(card, position) {
   const block = element('article');
   block.id = 'card-' + (position + 1);
+  if (card.__component === 'call.rules') block.classList.add('rules-card');
   const title = element('h3', card.title);
   if (card.__component === 'call.members') {
     block.classList.add('members-card');
@@ -362,7 +426,11 @@ function renderCard(card, position) {
   } else {
     block.append(title);
   }
-  if (card.body) block.append(element('p', card.body));
+  if (card.body) {
+    const body = element('p', card.body);
+    if (card.__component === 'call.rules') body.className = 'rules-lead';
+    block.append(body);
+  }
   if (card.__component === 'call.schedule') {
     const list = element('dl');
     for (const row of card.rows) {
@@ -401,6 +469,7 @@ function renderCard(card, position) {
     frame.src = 'https://player.bilibili.com/player.html?autoplay=0&bvid=' + card.bvid;
     block.append(frame);
   }
+  if (card.__component === 'call.rules') renderRules(block, card);
   const memberScroll = card.__component === 'call.members' ? renderMembers(card, block) : null;
   $('#cards').append(block);
   if (memberScroll) setupMemberScroll(memberScroll.stage, memberScroll.group, memberScroll.count);
