@@ -114,6 +114,8 @@ function setupMemberScroll(stage, group, count) {
   let position = stage.scrollLeft;
   let target = position;
   let hovering = false;
+  let frameId = 0;
+  let inView = true;
 
   const wrap = value => width > 0 ? ((value % width) + width) % width : 0;
   const measure = () => {
@@ -162,6 +164,8 @@ function setupMemberScroll(stage, group, count) {
   });
 
   const tick = now => {
+    frameId = 0;
+    if (!inView || document.hidden) return;
     const delta = Math.min(now - last, 120);
     last = now;
     if (syncPosition && !touching && now >= holdUntil) {
@@ -177,9 +181,30 @@ function setupMemberScroll(stage, group, count) {
       if (Math.abs(target - position) < 0.002) position = target;
       stage.scrollLeft = wrap(position);
     }
-    requestAnimationFrame(tick);
+    if (inView && !document.hidden) frameId = requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  const stopTick = () => {
+    if (!frameId) return;
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+  };
+  const requestTick = () => {
+    if (frameId || !inView || document.hidden) return;
+    last = performance.now();
+    frameId = requestAnimationFrame(tick);
+  };
+  if (typeof IntersectionObserver === 'function') {
+    const rect = stage.getBoundingClientRect();
+    inView = rect.bottom > 0 && rect.top < window.innerHeight;
+    new IntersectionObserver(entries => {
+      inView = entries.some(entry => entry.isIntersecting);
+      if (inView) requestTick(); else stopTick();
+    }, { threshold: 0.01 }).observe(stage);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopTick(); else requestTick();
+  });
+  requestTick();
 }
 
 function cubicBezier(x1, y1, x2, y2) {
@@ -487,11 +512,6 @@ function renderCard(card, position) {
   const memberScroll = card.__component === 'call.members' ? renderMembers(card, block) : null;
   $('#cards').append(block);
   if (memberScroll) setupMemberScroll(memberScroll.stage, memberScroll.group, memberScroll.count);
-  if (position < 3 && card.title.length <= 8) {
-    const jump = element('a', card.title);
-    jump.href = '#' + block.id;
-    $('nav').append(jump);
-  }
 }
 
 function renderCover(page) {

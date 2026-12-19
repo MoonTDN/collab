@@ -58,9 +58,6 @@ html.is-loading .hero header{transform:translateY(-12px)}
 html.is-loading .hero .titleblock{transform:translateY(22px);filter:blur(10px)}
 header,.poster{width:min(89%,1640px);margin:auto}
 header{display:flex;justify-content:flex-end;align-items:center;padding-top:clamp(24px,4.4vh,64px);gap:3vw;position:relative;z-index:3;transition:opacity .7s ease .06s,transform .8s cubic-bezier(.2,.7,.2,1) .06s}
-nav{display:flex;align-items:center;gap:clamp(1.4rem,3vw,4rem)}
-nav a{font-size:1rem;font-weight:700}
-nav a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:5px}
 .top-actions{display:flex;align-items:center;gap:10px}
 #motion,#sound{width:44px;height:44px;border-radius:50%;border:0;background:white;box-shadow:0 4px 20px #18346a1a;color:var(--ink);display:grid;place-items:center;cursor:pointer}
 #motion i{height:14px;width:11px;border-inline:4px solid}
@@ -192,7 +189,6 @@ article .member-intro{display:-webkit-box;margin:.5rem 0 0;overflow:hidden;color
 
 @media(max-width:760px) and (orientation:portrait){
   .hero{min-height:520px}
-  nav{display:none}
   header{width:87%;padding-top:22px}
   .poster{top:50%;width:88%}
   .titleblock{width:min(94%,63svh)}
@@ -203,7 +199,7 @@ article .member-intro{display:-webkit-box;margin:.5rem 0 0;overflow:hidden;color
 
 }
 @media(max-width:820px) and (orientation:landscape){
-  nav{display:none}.hero{min-height:380px}header{padding-top:12px}.jump{bottom:0}
+  .hero{min-height:380px}header{padding-top:12px}.jump{bottom:0}
   .jump i{width:34px;height:10px}
 }
 @media(prefers-reduced-motion:reduce){
