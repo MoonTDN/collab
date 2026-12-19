@@ -363,11 +363,18 @@ function renderRules(block, card) {
   const parts = Array.isArray(card.parts) ? card.parts : [];
   if (!parts.length) return;
   const colors = ['green', 'blue', 'red'];
+  const themeNames = { green: '绿色', blue: '蓝色', red: '红色' };
   const list = element('div');
   list.className = 'rules-list';
-  for (const part of parts) {
+  parts.forEach((part, index) => {
+    const color = colors.includes(part.color) ? part.color : 'green';
     const section = element('section');
-    section.className = 'rule-part rule-' + (colors.includes(part.color) ? part.color : 'green');
+    section.className = 'rule-part rule-' + color;
+    const number = element('span', String(index + 1));
+    number.className = 'rule-number';
+    section.append(number);
+    const content = element('div');
+    content.className = 'rule-content';
     const head = element('div');
     head.className = 'rule-head';
     const label = element('h4', part.label || '');
@@ -381,29 +388,36 @@ function renderRules(block, card) {
       bpm.append(prefix, element('strong', part.bpm));
       head.append(bpm);
     }
-    section.append(head);
+    content.append(head);
     if (part.description) {
       const description = element('p', part.description);
       description.className = 'rule-desc';
-      section.append(description);
+      content.append(description);
     }
-    if (part.style || part.duration) {
-      const meta = element('dl');
-      meta.className = 'rule-meta';
-      if (part.style) {
-        const row = element('div');
-        row.append(element('dt', '风格'), element('dd', part.style));
-        meta.append(row);
-      }
-      if (part.duration) {
-        const row = element('div');
-        row.append(element('dt', '时长'), element('dd', part.duration));
-        meta.append(row);
-      }
-      section.append(meta);
+    const meta = element('dl');
+    meta.className = 'rule-meta';
+    const addMeta = (labelText, value) => {
+      if (!value) return;
+      const row = element('div');
+      row.append(element('dt', labelText), element('dd', value));
+      meta.append(row);
+    };
+    addMeta('风格', part.style);
+    addMeta('作品时长', part.duration);
+    const themeName = themeNames[color];
+    if (themeName) {
+      const row = element('div');
+      const value = element('dd');
+      const dot = element('span');
+      dot.className = 'rule-theme-dot';
+      value.append(dot, themeName);
+      row.append(element('dt', '主题色'), value);
+      meta.append(row);
     }
+    if (meta.childElementCount) content.append(meta);
+    section.append(content);
     list.append(section);
-  }
+  });
   block.append(list);
   if (card.note) {
     const note = element('p', card.note);
