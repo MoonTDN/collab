@@ -1,17 +1,14 @@
 function setupPlayer(page = {}) {
   const video = document.getElementById('clip');
-  const hero = video.closest('.hero');
   const sound = document.getElementById('sound');
   const motion = document.getElementById('motion');
   const preferredVolume = 0.3;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = reducedMotion.matches;
+  let paused = false;
   let playlist = [];
   let order = [];
   let position = 0;
   let errorStreak = 0;
   let retryTimer = null;
-  let inView = true;
 
   const manifest = Array.isArray(window.KOUBO_BACKGROUND_VIDEOS) ? window.KOUBO_BACKGROUND_VIDEOS : [];
   const manifestSources = manifest.map(safeUrl).filter(Boolean);
@@ -51,7 +48,7 @@ function setupPlayer(page = {}) {
     sound.classList.toggle('audible', !video.muted);
   }
   function startVideo() {
-    if (paused || document.hidden || !inView || !playlist.length) return;
+    if (paused || !playlist.length) return;
     video.play().catch(error => {
       if (error.name !== 'NotAllowedError') {
         refresh();
@@ -112,20 +109,6 @@ function setupPlayer(page = {}) {
     video.loop = playlist.length === 1;
     video.src = order[0];
   }
-  function updatePlaybackVisibility() {
-    if (!inView || document.hidden) {
-      video.pause();
-    } else if (!paused) {
-      startVideo();
-    }
-  }
-  if (hero && typeof IntersectionObserver === 'function') {
-    new IntersectionObserver(entries => {
-      inView = entries.some(entry => entry.isIntersecting);
-      updatePlaybackVisibility();
-    }, { threshold: 0.01 }).observe(hero);
-  }
-  document.addEventListener('visibilitychange', updatePlaybackVisibility);
   refresh();
   if (!paused) {
     video.muted = false;
