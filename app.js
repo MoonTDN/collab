@@ -38,6 +38,23 @@ function element(tag, text) {
   if (text) node.textContent = text;
   return node;
 }
+function appendFormattedText(parent, text) {
+  const pattern = /\*\*([^*\n]+)\*\*|\{(green|blue|red)\}([^{\n]*)\{\/\2\}/g;
+  let last = 0;
+  let match;
+  while ((match = pattern.exec(text))) {
+    if (match.index > last) parent.append(document.createTextNode(text.slice(last, match.index)));
+    if (match[1] !== undefined) {
+      parent.append(element('strong', match[1]));
+    } else {
+      const span = element('span', match[3]);
+      span.className = 'note-tone-' + match[2];
+      parent.append(span);
+    }
+    last = pattern.lastIndex;
+  }
+  if (last < text.length) parent.append(document.createTextNode(text.slice(last)));
+}
 function safeUrl(value) {
   if (!value) return '';
   try {
@@ -388,7 +405,6 @@ function renderRules(block, card) {
   const parts = Array.isArray(card.parts) ? card.parts : [];
   if (!parts.length) return;
   const colors = ['green', 'blue', 'red'];
-  const themeNames = { green: '绿色', blue: '蓝色', red: '红色' };
   const list = element('div');
   list.className = 'rules-list';
   parts.forEach((part, index) => {
@@ -429,16 +445,6 @@ function renderRules(block, card) {
     };
     addMeta('风格', part.style);
     addMeta('作品时长', part.duration);
-    const themeName = themeNames[color];
-    if (themeName) {
-      const row = element('div');
-      const value = element('dd');
-      const dot = element('span');
-      dot.className = 'rule-theme-dot';
-      value.append(dot, themeName);
-      row.append(element('dt', '主题色'), value);
-      meta.append(row);
-    }
     if (meta.childElementCount) content.append(meta);
     section.append(content);
     list.append(section);
@@ -466,7 +472,9 @@ function renderCard(card, position) {
     block.append(title);
   }
   if (card.body) {
-    const body = element('p', card.body);
+    const body = element('p');
+    if (card.__component === 'call.note') appendFormattedText(body, card.body);
+    else body.textContent = card.body;
     if (card.__component === 'call.rules') body.className = 'rules-lead';
     block.append(body);
   }
