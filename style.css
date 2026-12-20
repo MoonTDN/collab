@@ -1,4 +1,4 @@
-@font-face{font-family:"Koubo Title";src:url("fonts/koubo-title.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+4F5C,U+516C,U+52DF,U+5408}
+@font-face{font-family:"Koubo Title";src:url("fonts/koubo-title.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+4F5C,U+516C,U+52DF,U+5408,U+5F00,U+62DB}
 :root{--blue:#193afa;--ink:#101115;--paper:#f5f7fc;color:var(--ink);font-family:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;scroll-behavior:smooth}
 *{box-sizing:border-box}
 body,h1,h2,h3,p,dl,dd{margin:0}
