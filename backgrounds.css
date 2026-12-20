@@ -158,3 +158,31 @@
   animation:edgeDrift 13s linear infinite;
 }
 @keyframes edgeDrift{to{transform:translate(-13px,13px)}}
+
+/* Backgrounds for the information section below the hero. */
+#info[data-sectionbg]{
+  --section-tile:clamp(72px,7.8vw,116px);
+  background-color:#f5f7fc;
+}
+#info[data-sectionbg="checker"]{
+  background-image:conic-gradient(#e8eefb 0 25%,transparent 0 50%,#e8eefb 0 75%,transparent 0);
+  background-size:var(--section-tile) var(--section-tile);
+}
+#info[data-sectionbg="mosaic"]{
+  background-image:conic-gradient(#e8eefb 0 25%,#f8faff 0 50%,#edf2fc 0 75%,#f2f6fd 0);
+  background-size:calc(var(--section-tile) * 1.25) calc(var(--section-tile) * 1.25);
+}
+#info[data-sectionbg="diamond"]{
+  background-image:conic-gradient(from 45deg,#e8eefb 0 25%,transparent 0 50%,#e8eefb 0 75%,transparent 0);
+  background-size:var(--section-tile) var(--section-tile);
+}
+#info[data-sectionbg="grid"]{
+  background-image:
+    linear-gradient(90deg,rgba(143,160,201,.17) 1px,transparent 1px),
+    linear-gradient(rgba(143,160,201,.17) 1px,transparent 1px),
+    conic-gradient(#f4f7fd 0 25%,transparent 0 50%,#f4f7fd 0 75%,transparent 0);
+  background-size:var(--section-tile) var(--section-tile);
+}
+@media(max-width:760px) and (orientation:portrait){
+  #info[data-sectionbg]{--section-tile:clamp(56px,15vw,80px)}
+}

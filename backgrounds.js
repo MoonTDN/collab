@@ -5,6 +5,10 @@ function setupBackground(savedTheme) {
   const compare = document.getElementById('compare');
   const themes = Array.from(picker.options, option => option.value);
   const defaultTheme = themes.includes(savedTheme) ? savedTheme : 'dots';
+  const info = document.getElementById('info');
+  const sectionThemes = ['checker', 'mosaic', 'diamond', 'grid'];
+  const sectionTheme = params.get('sectionbg');
+  if (info && sectionThemes.includes(sectionTheme)) info.dataset.sectionbg = sectionTheme;
 
   function setTheme(name) {
     const theme = themes.includes(name) ? name : defaultTheme;
