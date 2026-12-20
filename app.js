@@ -516,9 +516,9 @@ function renderRules(block, card) {
     if (works.length) {
       const detailBlock = element('section');
       detailBlock.className = 'rule-detail-block rule-detail-block--works';
+      detailBlock.append(element('h5', '参考作品'));
       const worksInner = element('div');
       worksInner.className = 'rule-works-inner';
-      worksInner.append(element('h5', '参考作品'));
       const grid = element('div');
       grid.className = 'rule-works';
       for (const item of works) grid.append(renderRuleWork(item));
