@@ -401,6 +401,49 @@ function renderMembers(card, block) {
   return { stage, group, count: members.length };
 }
 
+function renderRuleWork(work) {
+  const url = safeUrl(work.url);
+  const cover = safeUrl(work.coverUrl);
+  const card = element(url ? 'a' : 'div');
+  card.className = 'rule-work' + (url ? '' : ' rule-work-pending');
+  if (url) {
+    card.href = url;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+  }
+  if (cover) {
+    const backdrop = element('img');
+    backdrop.className = 'rule-work-bg';
+    backdrop.src = cover;
+    backdrop.alt = '';
+    backdrop.loading = 'lazy';
+    backdrop.setAttribute('aria-hidden', 'true');
+    const image = element('img');
+    image.className = 'rule-work-cover';
+    image.src = cover;
+    image.alt = (work.title || '参考作品') + ' 封面';
+    image.loading = 'lazy';
+    card.append(backdrop, image);
+  } else {
+    const placeholder = element('span', url ? '♪' : '＋');
+    placeholder.className = 'rule-work-cover rule-work-cover-empty';
+    placeholder.setAttribute('aria-hidden', 'true');
+    card.append(placeholder);
+  }
+  const text = element('span');
+  text.className = 'rule-work-text';
+  const title = element('span', work.title || '参考作品');
+  title.className = 'rule-work-title';
+  text.append(title);
+  if (url) {
+    const link = element('span', work.url);
+    link.className = 'rule-work-url';
+    text.append(link);
+  }
+  card.append(text);
+  return card;
+}
+
 function renderRules(block, card) {
   const parts = Array.isArray(card.parts) ? card.parts : [];
   if (!parts.length) return;
@@ -409,16 +452,17 @@ function renderRules(block, card) {
   list.className = 'rules-list';
   parts.forEach((part, index) => {
     const color = colors.includes(part.color) ? part.color : 'green';
-    const section = element('section');
+    const section = element('details');
     section.className = 'rule-part rule-' + color;
+    const summary = element('summary');
+    summary.className = 'rule-summary';
     const number = element('span', String(index + 1));
     number.className = 'rule-number';
-    section.append(number);
-    const content = element('div');
-    content.className = 'rule-content';
-    const head = element('div');
+    const main = element('span');
+    main.className = 'rule-summary-main';
+    const head = element('span');
     head.className = 'rule-head';
-    const label = element('h4', part.label || '');
+    const label = element('span', part.label || '');
     label.className = 'rule-label';
     head.append(label);
     if (part.bpm) {
@@ -429,24 +473,57 @@ function renderRules(block, card) {
       bpm.append(prefix, element('strong', part.bpm));
       head.append(bpm);
     }
-    content.append(head);
-    if (part.description) {
-      const description = element('p', part.description);
-      description.className = 'rule-desc';
-      content.append(description);
-    }
-    const meta = element('dl');
-    meta.className = 'rule-meta';
-    const addMeta = (labelText, value) => {
+    main.append(head);
+    const facts = element('span');
+    facts.className = 'rule-summary-facts';
+    const addFact = (labelText, value) => {
       if (!value) return;
-      const row = element('div');
-      row.append(element('dt', labelText), element('dd', value));
-      meta.append(row);
+      const fact = element('span');
+      fact.className = 'rule-fact';
+      fact.append(element('span', labelText), element('strong', value));
+      facts.append(fact);
     };
-    addMeta('风格', part.style);
-    addMeta('作品时长', part.duration);
-    if (meta.childElementCount) content.append(meta);
-    section.append(content);
+    addFact('风格', part.style);
+    addFact('作品时长', part.duration);
+    if (facts.childElementCount) main.append(facts);
+    const hint = element('span');
+    hint.className = 'rule-toggle-hint';
+    const openLabel = element('span', '展开详情');
+    openLabel.className = 'rule-toggle-open';
+    const closeLabel = element('span', '收起详情');
+    closeLabel.className = 'rule-toggle-close';
+    const chevron = element('span');
+    chevron.className = 'rule-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+    hint.append(openLabel, closeLabel, chevron);
+    summary.append(number, main, hint);
+    section.append(summary);
+    const detail = element('div');
+    detail.className = 'rule-detail';
+    const addDetail = (headingText, text) => {
+      if (!text) return;
+      const detailBlock = element('section');
+      detailBlock.className = 'rule-detail-block';
+      const heading = element('h5', headingText);
+      const paragraph = element('p', text);
+      paragraph.className = 'rule-detail-text';
+      detailBlock.append(heading, paragraph);
+      detail.append(detailBlock);
+    };
+    addDetail('段落简介', part.description);
+    addDetail('段落风格', part.styleNote);
+    const works = Array.isArray(part.works) ? part.works : [];
+    if (works.length) {
+      const detailBlock = element('section');
+      detailBlock.className = 'rule-detail-block';
+      detailBlock.append(element('h5', '参考作品'));
+      const grid = element('div');
+      grid.className = 'rule-works';
+      for (const item of works) grid.append(renderRuleWork(item));
+      detailBlock.append(grid);
+      detail.append(detailBlock);
+    }
+    section.append(detail);
     list.append(section);
   });
   block.append(list);
