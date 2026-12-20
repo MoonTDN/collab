@@ -403,7 +403,7 @@ function renderMembers(card, block) {
 
 function renderRuleWork(work) {
   const url = safeUrl(work.url);
-  const cover = safeUrl(work.coverUrl);
+  const cover = safeUrl(work.cover?.url);
   const card = element(url ? 'a' : 'div');
   card.className = 'rule-work' + (url ? '' : ' rule-work-pending');
   if (url) {
