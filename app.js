@@ -39,16 +39,19 @@ function element(tag, text) {
   return node;
 }
 function appendFormattedText(parent, text) {
-  const pattern = /\*\*([^*\n]+)\*\*|\{(green|blue|red)\}([^{\n]*)\{\/\2\}/g;
+  const pattern = /\*\*([^*\n]+?)\*\*|\{(green|blue|red)\}([^{\n]*?)\{\/\2\}/g;
   let last = 0;
   let match;
   while ((match = pattern.exec(text))) {
     if (match.index > last) parent.append(document.createTextNode(text.slice(last, match.index)));
     if (match[1] !== undefined) {
-      parent.append(element('strong', match[1]));
+      const strong = element('strong');
+      appendFormattedText(strong, match[1]);
+      parent.append(strong);
     } else {
-      const span = element('span', match[3]);
+      const span = element('span');
       span.className = 'note-tone-' + match[2];
+      appendFormattedText(span, match[3]);
       parent.append(span);
     }
     last = pattern.lastIndex;
@@ -505,8 +508,9 @@ function renderRules(block, card) {
       const detailBlock = element('section');
       detailBlock.className = 'rule-detail-block';
       const heading = element('h5', headingText);
-      const paragraph = element('p', text);
+      const paragraph = element('p');
       paragraph.className = 'rule-detail-text';
+      appendFormattedText(paragraph, text);
       detailBlock.append(heading, paragraph);
       detail.append(detailBlock);
     };
@@ -531,8 +535,9 @@ function renderRules(block, card) {
   });
   block.append(list);
   if (card.note) {
-    const note = element('p', card.note);
+    const note = element('p');
     note.className = 'rules-note';
+    appendFormattedText(note, card.note);
     block.append(note);
   }
 }
@@ -553,8 +558,7 @@ function renderCard(card, position) {
   }
   if (card.body) {
     const body = element('p');
-    if (card.__component === 'call.note') appendFormattedText(body, card.body);
-    else body.textContent = card.body;
+    appendFormattedText(body, card.body);
     if (card.__component === 'call.rules') body.className = 'rules-lead';
     block.append(body);
   }
