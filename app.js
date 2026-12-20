@@ -515,12 +515,15 @@ function renderRules(block, card) {
     const works = Array.isArray(part.works) ? part.works : [];
     if (works.length) {
       const detailBlock = element('section');
-      detailBlock.className = 'rule-detail-block';
-      detailBlock.append(element('h5', '参考作品'));
+      detailBlock.className = 'rule-detail-block rule-detail-block--works';
+      const worksInner = element('div');
+      worksInner.className = 'rule-works-inner';
+      worksInner.append(element('h5', '参考作品'));
       const grid = element('div');
       grid.className = 'rule-works';
       for (const item of works) grid.append(renderRuleWork(item));
-      detailBlock.append(grid);
+      worksInner.append(grid);
+      detailBlock.append(worksInner);
       detail.append(detailBlock);
     }
     section.append(detail);
