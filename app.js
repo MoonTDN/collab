@@ -606,18 +606,25 @@ function renderCard(card, position) {
   if (memberScroll) setupMemberScroll(memberScroll.stage, memberScroll.group, memberScroll.count);
 }
 
-function renderCover(page) {
+async function renderCover(page) {
   document.title = page.title;
   const title = $('h1');
+  const logoUrl = safeUrl(page.logo?.url);
+  if (logoUrl) {
+    const logo = new Image();
+    logo.alt = page.title;
+    logo.src = logoUrl;
+    try {
+      await logo.decode();
+      title.replaceChildren(logo);
+      return;
+    } catch {
+      // Fall back to the text title if the uploaded logo cannot be decoded.
+    }
+  }
   title.textContent = page.title;
   const length = Array.from(page.title).length;
   if (length > 4) title.style.fontSize = (96 / Math.min(length, 8)) + 'cqw';
-  if (safeUrl(page.logo?.url)) {
-    const logo = new Image();
-    logo.alt = page.title;
-    logo.onload = () => title.replaceChildren(logo);
-    logo.src = safeUrl(page.logo.url);
-  }
 }
 
 async function main() {
@@ -631,7 +638,7 @@ async function main() {
       if (!response.ok) throw new Error(String(response.status));
       page = await response.json();
     }
-    renderCover(page);
+    await renderCover(page);
     $('#stage').textContent = page.stage || '';
     $('#stage').hidden = !page.stage;
     page.cards.forEach(renderCard);
