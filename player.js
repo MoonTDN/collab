@@ -5,6 +5,7 @@ function setupPlayer(page = {}) {
   const preferredVolume = 0.3;
   let paused = false;
   let playlist = [];
+  let fallbackPlaylist = [];
   let order = [];
   let position = 0;
   let errorStreak = 0;
@@ -12,8 +13,14 @@ function setupPlayer(page = {}) {
 
   const manifest = Array.isArray(window.KOUBO_BACKGROUND_VIDEOS) ? window.KOUBO_BACKGROUND_VIDEOS : [];
   const manifestSources = manifest.map(safeUrl).filter(Boolean);
+  const remoteSources = (Array.isArray(page.backgroundLinks) ? page.backgroundLinks : [])
+    .map(safeUrl)
+    .filter(Boolean);
   const pageSource = safeUrl(page.backgroundVideo?.url);
-  if (manifestSources.length) {
+  if (remoteSources.length) {
+    playlist = remoteSources;
+    fallbackPlaylist = manifestSources.length ? manifestSources : (pageSource ? [pageSource] : []);
+  } else if (manifestSources.length) {
     playlist = manifestSources;
   } else if (pageSource) {
     playlist = [pageSource];
@@ -83,7 +90,18 @@ function setupPlayer(page = {}) {
   video.addEventListener('error', () => {
     errorStreak += 1;
     video.classList.remove('is-ready');
-    if (errorStreak >= Math.max(1, playlist.length)) return;
+    if (errorStreak >= Math.max(1, playlist.length)) {
+      if (fallbackPlaylist.length) {
+        playlist = fallbackPlaylist;
+        fallbackPlaylist = [];
+        errorStreak = 0;
+        shuffleOrder();
+        video.loop = playlist.length === 1;
+        video.src = order[0];
+        if (!paused) startVideo();
+      }
+      return;
+    }
     if (retryTimer) return;
     retryTimer = setTimeout(() => {
       retryTimer = null;
