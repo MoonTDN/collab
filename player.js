@@ -3,6 +3,8 @@ function setupPlayer(page = {}) {
   const sound = document.getElementById('sound');
   const motion = document.getElementById('motion');
   const preferredVolume = 0.3;
+  const touchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches
+    || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   let paused = false;
   let playlist = [];
   let fallbackPlaylist = [];
@@ -10,6 +12,31 @@ function setupPlayer(page = {}) {
   let position = 0;
   let errorStreak = 0;
   let retryTimer = null;
+
+  // Keep this purely decorative video inline, including in WeChat/QQ/X5-based browsers.
+  video.controls = false;
+  video.removeAttribute('controls');
+  video.setAttribute('playsinline', '');
+  video.setAttribute('webkit-playsinline', '');
+  video.setAttribute('x5-playsinline', '');
+  video.setAttribute('x5-video-player-type', 'h5');
+  video.setAttribute('x5-video-player-fullscreen', 'false');
+  if ('disablePictureInPicture' in video) video.disablePictureInPicture = true;
+  if ('disableRemotePlayback' in video) video.disableRemotePlayback = true;
+  function leaveNativeVideo() {
+    if (document.pictureInPictureElement === video && typeof document.exitPictureInPicture === 'function') {
+      document.exitPictureInPicture().catch(() => {});
+    }
+    if (document.fullscreenElement === video && typeof document.exitFullscreen === 'function') {
+      document.exitFullscreen().catch(() => {});
+    }
+    if (video.webkitDisplayingFullscreen && typeof video.webkitExitFullscreen === 'function') {
+      try { video.webkitExitFullscreen(); } catch {}
+    }
+  }
+  video.addEventListener('enterpictureinpicture', leaveNativeVideo);
+  video.addEventListener('webkitbeginfullscreen', leaveNativeVideo);
+  document.addEventListener('fullscreenchange', leaveNativeVideo);
 
   const manifest = Array.isArray(window.KOUBO_BACKGROUND_VIDEOS) ? window.KOUBO_BACKGROUND_VIDEOS : [];
   const manifestSources = manifest.map(safeUrl).filter(Boolean);
@@ -129,8 +156,12 @@ function setupPlayer(page = {}) {
   }
   refresh();
   if (!paused) {
-    video.muted = false;
-    refresh();
+    // On phones, start muted so stock/embedded browsers don't hijack the decorative
+    // video into their native full-screen player. The sound button still works.
+    if (!touchDevice) {
+      video.muted = false;
+      refresh();
+    }
     startVideo();
   }
 }

@@ -48,6 +48,9 @@ a:focus-visible,button:focus-visible{outline:3px dashed var(--blue);outline-offs
   transition:opacity .9s ease;
 }
 .ambient.is-ready{opacity:.5}
+#clip::-webkit-media-controls,
+#clip::-webkit-media-controls-enclosure,
+#clip::-webkit-media-controls-panel{display:none!important;-webkit-appearance:none!important}
 html.is-loading .hero > #backdrop,
 html.is-loading .hero > .ambient,
 html.is-loading .hero header,
