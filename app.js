@@ -659,6 +659,12 @@ async function main() {
     $('#stage').textContent = page.stage || '';
     $('#stage').hidden = !page.stage;
     page.cards.forEach(renderCard);
+    // Keep existing fragment links while showing signup before the schedule.
+    const schedule = page.cards.findIndex(card => card.__component === 'call.schedule');
+    if (schedule >= 0 && page.cards[schedule + 1]?.__component === 'call.action') {
+      const cards = $('#cards').children;
+      cards[schedule].before(cards[schedule + 1]);
+    }
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (error) {
     $('#stage').hidden = true;
