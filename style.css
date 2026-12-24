@@ -262,3 +262,9 @@ article{scroll-margin-top:2rem}
   .poster{top:52%;width:min(86%,163svh)}
 
 }
+
+.signup-row{display:flex;align-items:center;gap:16px 24px;flex-wrap:wrap;margin-top:1.25rem}
+.signup-row a{margin:0}
+.signup-row .signup-qr,.signup-row .signup-qr:hover{display:block;position:relative;width:164px;max-width:100%;aspect-ratio:1;overflow:hidden;padding:0;background:white;border-radius:8px}
+.signup-row .signup-qr img{position:absolute;width:190.625%;max-width:none;height:auto;margin:0;left:-44.27%;top:-65.625%;border-radius:0}
+@media(max-width:520px){.signup-row{flex-direction:column;align-items:flex-start}}

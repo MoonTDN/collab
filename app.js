@@ -576,7 +576,24 @@ function renderCard(card, position) {
     link.href = safeUrl(card.url);
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    block.append(link);
+    if (link.href === 'https://docs.qq.com/form/page/DZVdIcVJ6ZkJxRmRy') {
+      const row = element('div');
+      row.className = 'signup-row';
+      const qr = element('a');
+      qr.className = 'signup-qr';
+      qr.href = link.href;
+      qr.target = '_blank';
+      qr.rel = 'noopener noreferrer';
+      const img = element('img');
+      img.src = 'signup-form.webp';
+      img.alt = '扫码填写音MAD公开招募合作参加收集表';
+      img.loading = 'lazy';
+      qr.append(img);
+      row.append(link, qr);
+      block.append(row);
+    } else {
+      block.append(link);
+    }
   }
   if (card.__component === 'call.media' && safeUrl(card.asset?.url)) {
     const video = card.asset.mime.startsWith('video/');
